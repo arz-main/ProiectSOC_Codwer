@@ -1,17 +1,7 @@
-install k3s:
-curl -sfL https://get.k3s.io | sh -
+<node_ip> can be found with "kubectl get nodes -o wide"
 
-create the image from the Dockerfile
-docker build -t vuln-node .
-
-import the image into k3s
-docker save vuln-node:latest | k3s ctr images import -
-
-generate the certs
-bash wazuh-kubernetes/wazuh/certs/indexer_cluster/generate_certs.sh 
-
-deploy the wazuh app
-kubectl apply -f wazuh-kubernetes/wazuh/
-
-deploy the vulnerable app
-kubectl apply -f vuln-node-manifest.yml
+Dashboard: https://<node_ip> (admin / indexer password)
+App: http://<node_ip>:30080
+Test SQLi: 
+1. submit xxx'or'1'='1 in the login form
+2. search rule.groups: modsecurity in Discover.

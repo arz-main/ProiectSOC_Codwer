@@ -1,13 +1,7 @@
 <group name="modsecurity,">
-  <rule id="100100" level="5">
-    <decoded_as>json</decoded_as>
-    <field name="data.audit_data.producer">ModSecurity</field>
-    <description>ModSecurity: request flagged</description>
-  </rule>
-
   <rule id="100101" level="12">
-    <if_sid>100100</if_sid>
-    <field name="data.audit_data.messages">SQL Injection Attack Detected</field>
+    <if_sid>30401</if_sid>
+    <match>SQL Injection Attack Detected</match>
     <description>ModSecurity: SQL injection attempt detected</description>
     <mitre>
       <id>T1190</id>

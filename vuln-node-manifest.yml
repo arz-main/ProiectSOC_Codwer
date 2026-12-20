@@ -1,15 +1,15 @@
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: vuln-node, namespace: wazuh}
+metadata: {name: vuln-app, namespace: wazuh}
 spec:
   replicas: 1
-  selector: {matchLabels: {app: vuln-node}}
+  selector: {matchLabels: {app: vuln-app}}
   template:
-    metadata: {labels: {app: vuln-node}}
+    metadata: {labels: {app: vuln-app}}
     spec:
       containers:
       - name: node
-        image: vuln-node:latest
+        image: vuln-app:1
         imagePullPolicy: Never
         ports: [{containerPort: 22}, {containerPort: 80}]
         securityContext:
@@ -18,10 +18,10 @@ spec:
 ---
 apiVersion: v1
 kind: Service
-metadata: {name: vuln-node, namespace: wazuh}
+metadata: {name: vuln-app, namespace: wazuh}
 spec:
   type: NodePort
-  selector: {app: vuln-node}
+  selector: {app: vuln-app}
   ports:
   - {name: ssh, port: 22, nodePort: 30022}
   - {name: http, port: 80, nodePort: 30080}

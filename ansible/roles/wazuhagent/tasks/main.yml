@@ -5,21 +5,6 @@
   environment:
     WAZUH_MANAGER: "{{ wazuh_workers }}"
 
-- name: Configure Wazuh Apache access log monitoring
-  blockinfile:
-    path: /var/ossec/etc/ossec.conf
-    marker: "<!-- {mark} APACHE LOGS -->"
-    insertbefore: "</ossec_config>"
-    block: |
-      <localfile>
-        <log_format>apache</log_format>
-        <location>/var/log/apache2/access.log</location>
-      </localfile>
-      <localfile>
-        <log_format>apache</log_format>
-        <location>/var/log/apache2/error.log</location>
-      </localfile>
-
 - name: Configure Wazuh manager
   replace:
     path: /var/ossec/etc/ossec.conf
@@ -45,15 +30,3 @@
   ansible.builtin.command: >
     /var/ossec/bin/agent-auth -m {{ wazuh_manager }} -p 1515 -P '{{ wazuh_authd_password }}'
   when: not client_keys.stat.exists or client_keys.stat.size == 0
-
-- name: Configure Wazuh ModSecurity audit log monitoring
-  ansible.builtin.blockinfile:
-    path: /var/ossec/etc/ossec.conf
-    marker: "<!-- {mark} MODSECURITY LOGS -->"
-    insertbefore: "</ossec_config>"
-    block: |
-      <localfile>
-        <log_format>json</log_format>
-        <location>/var/log/apache2/modsec_audit.log</location>
-      </localfile>
-  notify: restart wazuh-agent
