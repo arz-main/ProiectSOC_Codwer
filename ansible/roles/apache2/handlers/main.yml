@@ -1,2 +1,7 @@
 ---
 # handlers file for roles/apache2
+- name: restart apache2
+  ansible.builtin.systemd:
+    name: apache2
+    state: restarted
+

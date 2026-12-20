@@ -1,2 +1,7 @@
 ---
 # handlers file for roles/wazuhagent
+- name: restart wazuh-agent
+  ansible.builtin.systemd:
+    name: wazuh-agent
+    state: restarted
+

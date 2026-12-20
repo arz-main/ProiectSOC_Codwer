@@ -28,6 +28,9 @@ spec:
       name: wazuh-manager-master
     spec:
       volumes:
+        - name: wazuh-rules
+          configMap:
+            name: wazuh-rules
         - name: config
           configMap:
             name: wazuh-conf
@@ -50,6 +53,10 @@ spec:
             capabilities:
               add: ["SYS_CHROOT"]
           volumeMounts:
+            - name: wazuh-rules
+              mountPath: /wazuh-config-mount/etc/rules/modsecurity_rules.xml
+              subPath: modsecurity_rules.xml
+              readOnly: true
             - name: config
               mountPath: /wazuh-config-mount/etc/ossec.conf
               subPath: master.conf

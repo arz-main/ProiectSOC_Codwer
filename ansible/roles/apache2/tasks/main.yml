@@ -8,13 +8,36 @@
     state: present
     update_cache: true
 
-- name: Configure PHP database environment variables
-  lineinfile:
-    path: /etc/apache2/envvars
-    line: "{{ item }}"
+- name: Install ModSecurity and the OWASP Core Rule Set
+  ansible.builtin.apt:
+    name:
+      - libapache2-mod-security2
+      - modsecurity-crs
     state: present
+
+- name: Create modsecurity.conf from the recommended file
+  ansible.builtin.copy:
+    src: /etc/modsecurity/modsecurity.conf-recommended
+    dest: /etc/modsecurity/modsecurity.conf
+    remote_src: true
+    force: false
+
+- name: Configure ModSecurity logging
+  ansible.builtin.lineinfile:
+    path: /etc/modsecurity/modsecurity.conf
+    regexp: '^{{ item.key }}\s'
+    line: '{{ item.key }} {{ item.value }}'
   loop:
-    - 'export DB_HOST="{{ db_host }}"'
-    - 'export DB_USERNAME="{{ db_username }}"'
-    - 'export DB_PASSWORD="{{ db_password }}"'
-    - 'export DB_NAME="{{ db_name }}"'
+    - { key: SecRuleEngine, value: DetectionOnly }
+    - { key: SecRequestBodyAccess, value: "On" }
+    - { key: SecAuditEngine, value: "On" }
+    - { key: SecAuditLogFormat, value: JSON }
+    - { key: SecAuditLogParts, value: ABIJDEFHZ }
+    - { key: SecAuditLog, value: /var/log/apache2/modsec_audit.log }
+  notify: restart apache2
+
+- name: Enable the security2 module
+  community.general.apache2_module:
+    name: security2
+    state: present
+  notify: restart apache2

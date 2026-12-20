@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y \
     && mkdir -p /home/ansible/.ssh \
     && rm -rf /var/lib/apt/lists/*
 
-COPY id_ed25519.pub /home/ansible/.ssh/authorized_keys
+COPY authorized_keys /home/ansible/.ssh/authorized_keys
 
 RUN chown -R ansible:ansible /home/ansible/.ssh \
     && chmod 700 /home/ansible/.ssh \

@@ -1,1 +1,4 @@
 drawiostuff/
+wazuh-kubernetes/wazuh/certs/
+authorized_keys
+ns.json

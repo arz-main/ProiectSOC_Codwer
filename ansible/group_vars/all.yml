@@ -1,0 +1,8 @@
+wazuh_manager: wazuh.wazuh.svc.cluster.local
+wazuh_workers: wazuh-workers.wazuh.svc.cluster.local
+wazuh_authd_password: "password"
+
+db_host: "127.0.0.1"
+db_name: "cdms"
+db_username: "cdm_user"
+db_password: "supersecretpassword"

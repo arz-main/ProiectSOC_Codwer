@@ -41,6 +41,9 @@ configMapGenerator:
   - name: dashboard-conf
     files:
       - indexer_stack/wazuh-dashboard/dashboard_conf/opensearch_dashboards.yml
+  - name: wazuh-rules
+    files:
+      - wazuh_managers/rules/modsecurity_rules.xml
 
 resources:
   - base/wazuh-ns.yaml

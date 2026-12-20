@@ -1,3 +1,8 @@
+- name: Remove default Apache page
+  ansible.builtin.file:
+    path: /var/www/html/index.html
+    state: absent
+
 - name: Deploy the PHP app
   copy:
     src: files/cdm.tar.gz
@@ -6,18 +11,27 @@
     group: www-data
     mode: '0644'
 
-- name: Create app directory
-  file:
-    path: /var/www/html/app
-    state: directory
-    owner: www-data
-    group: www-data
-    mode: '0755'
-
 - name: Extract application
   unarchive:
     src: /var/www/html/cdm.tar.gz
-    dest: /var/www/html/app
+    dest: /var/www/html
+    extra_opts: [--strip-components=1]
     remote_src: true
     owner: www-data
     group: www-data
+
+- name: Delete the archive after unpacking
+  ansible.builtin.file:
+    path: /var/www/html/cdm.tar.gz
+    state: absent
+
+- name: Change connection env variables
+  ansible.builtin.lineinfile:
+    path: /var/www/html/conn.php
+    regexp: '^\${{ item.var }} ='
+    line: "${{ item.var }} = getenv('{{ item.env }}') ?: '{{ item.value }}';"
+  loop:
+    - { var: db_host, env: DB_HOST, value: "{{ db_host }}" }
+    - { var: db_username, env: DB_USERNAME, value: "{{ db_username }}" }
+    - { var: db_password, env: DB_PASSWORD, value: "{{ db_password }}" }
+    - { var: db_name, env: DB_NAME, value: "{{ db_name }}" }
